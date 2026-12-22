@@ -49,6 +49,7 @@ export function ChatWidget({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const apiUnavailableRef = useRef(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -72,6 +73,20 @@ export function ChatWidget({
     setMessages(nextHistory);
     setInput('');
     setIsLoading(true);
+
+    if (apiUnavailableRef.current) {
+      const reply = buildCatalogAssistantReply(trimmed, { orders });
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `model-${Date.now()}`,
+          role: 'model',
+          text: reply,
+        },
+      ]);
+      setIsLoading(false);
+      return;
+    }
 
     try {
       const apiMessages = nextHistory
@@ -105,33 +120,21 @@ export function ChatWidget({
         return;
       }
 
-      // On static hosts (e.g., GitHub Pages) /api/chat returns 404/405 HTML, or 503 if no key is set.
-      // Respond seamlessly from Northstar's real catalog, FAQs, policies, and order records.
-      const fallbackNeeded =
-        !isJson ||
-        response.status === 404 ||
-        response.status === 405 ||
-        response.status === 503 ||
-        response.status >= 500;
-
-      if (fallbackNeeded) {
-        const reply = buildCatalogAssistantReply(trimmed, { orders });
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `model-${Date.now()}`,
-            role: 'model',
-            text: reply,
-          },
-        ]);
-        return;
+      if (!isJson || response.status === 404 || response.status === 405) {
+        apiUnavailableRef.current = true;
       }
 
-      setErrorMessage(
-        data.error ||
-          'Unable to reach the assistant right now. You can click Open Ticket below for help.',
-      );
+      const reply = buildCatalogAssistantReply(trimmed, { orders });
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `model-${Date.now()}`,
+          role: 'model',
+          text: reply,
+        },
+      ]);
     } catch {
+      apiUnavailableRef.current = true;
       const reply = buildCatalogAssistantReply(trimmed, { orders });
       setMessages((prev) => [
         ...prev,
