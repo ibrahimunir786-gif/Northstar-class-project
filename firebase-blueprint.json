@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "Ticket": {
+      "title": "Support Ticket",
+      "description": "A customer support ticket linking a clinic or buyer to a Northstar representative conversation thread.",
+      "type": "object",
+      "properties": {
+        "ticketNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^TKT-[0-9]{4,8}$",
+          "description": "Readable ticket reference number shown to customers and staff."
+        },
+        "customerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the customer who owns this ticket."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Full name submitted by the customer."
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Contact email address for ticket follow-ups."
+        },
+        "topic": {
+          "type": "string",
+          "enum": [
+            "Order Status",
+            "Product & Specs",
+            "Bulk Quote",
+            "Return & Warranty",
+            "Sell to Us",
+            "Other"
+          ],
+          "description": "Category describing the customer inquiry."
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional Northstar order reference such as NS-1042."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Short summary label for the ticket thread."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Open",
+            "In Progress",
+            "Waiting on Customer",
+            "Resolved"
+          ],
+          "description": "Current workflow state of the support ticket."
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Truncated preview of the latest message for list scannability."
+        },
+        "lastSenderRole": {
+          "type": "string",
+          "enum": [
+            "customer",
+            "representative"
+          ],
+          "description": "Role of the user who sent the latest message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the ticket was opened."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest message or status update."
+        }
+      },
+      "required": [
+        "ticketNumber",
+        "customerUid",
+        "customerName",
+        "customerEmail",
+        "topic",
+        "orderId",
+        "subject",
+        "status",
+        "lastMessagePreview",
+        "lastSenderRole",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TicketMessage": {
+      "title": "Support Ticket Message",
+      "description": "An individual message exchanged inside a support ticket thread.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the message author."
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name shown on the message bubble."
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": [
+            "customer",
+            "representative"
+          ],
+          "description": "Indicates whether the message came from the customer or a Northstar representative."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Plain-text message body."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was created."
+        }
+      },
+      "required": [
+        "senderUid",
+        "senderName",
+        "senderRole",
+        "text",
+        "createdAt"
+      ]
+    },
+    "StaffRole": {
+      "title": "Support Staff Role",
+      "description": "Explicit role grant allowing an account to access the Staff Inbox and reply as a representative.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "representative",
+            "admin"
+          ],
+          "description": "Assigned support staff role."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Verified email address of the staff member."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the role grant was created."
+        }
+      },
+      "required": [
+        "role",
+        "email",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/tickets/{ticketId}": {
+      "schema": {
+        "$ref": "#/entities/Ticket"
+      },
+      "description": "Support tickets owned by customers and triaged by Northstar representatives."
+    },
+    "/tickets/{ticketId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/TicketMessage"
+      },
+      "description": "Immutable chronological chat messages belonging to a support ticket."
+    },
+    "/roles/{uid}": {
+      "schema": {
+        "$ref": "#/entities/StaffRole"
+      },
+      "description": "Admin-managed support staff role assignments."
+    }
+  }
+}
