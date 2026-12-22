@@ -263,6 +263,7 @@ export default function App() {
         onToggle={setIsChatOpen}
         onJumpToSupport={() => scrollToSection('support')}
         onOpenSupportTicket={() => openSupportDrawer()}
+        orders={orders}
       />
     </div>
   );

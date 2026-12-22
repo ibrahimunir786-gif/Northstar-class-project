@@ -6,7 +6,11 @@ import {
   Send,
   X,
 } from 'lucide-react';
-import { STARTER_CHAT_QUESTIONS } from '../data/northstarConfig';
+import {
+  STARTER_CHAT_QUESTIONS,
+  type SampleOrder,
+} from '../data/northstarConfig';
+import { buildCatalogAssistantReply } from '../utils/assistantFallback';
 import { NorthstarLogoMark } from './Navbar';
 
 interface ChatMessage {
@@ -20,7 +24,11 @@ interface ChatWidgetProps {
   onToggle: (open: boolean) => void;
   onJumpToSupport: () => void;
   onOpenSupportTicket: () => void;
+  orders?: SampleOrder[];
 }
+
+const CHAT_ENDPOINT =
+  (import.meta.env.VITE_CHAT_API_URL as string | undefined)?.trim() || '/api/chat';
 
 const WELCOME_MESSAGE: ChatMessage = {
   id: 'welcome',
@@ -33,6 +41,7 @@ export function ChatWidget({
   onToggle,
   onJumpToSupport,
   onOpenSupportTicket,
+  orders,
 }: ChatWidgetProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState('');
@@ -69,37 +78,69 @@ export function ChatWidget({
         .filter((m) => m.id !== 'welcome')
         .map((m) => ({ role: m.role, text: m.text }));
 
-      const response = await fetch('/api/chat', {
+      const response = await fetch(CHAT_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: apiMessages }),
       });
 
-      const data = (await response.json().catch(() => ({}))) as {
-        reply?: string;
-        error?: string;
-      };
+      const contentType = response.headers.get('content-type') || '';
+      const isJson = contentType.includes('application/json');
+      const data = isJson
+        ? ((await response.json().catch(() => ({}))) as {
+            reply?: string;
+            error?: string;
+          })
+        : {};
 
-      if (!response.ok || !data.reply) {
-        setErrorMessage(
-          data.error ||
-            'Unable to reach the assistant right now. You can jump directly to Human Support below.',
-        );
+      if (response.ok && data.reply) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `model-${Date.now()}`,
+            role: 'model',
+            text: data.reply as string,
+          },
+        ]);
         return;
       }
 
+      // On static hosts (e.g., GitHub Pages) /api/chat returns 404/405 HTML, or 503 if no key is set.
+      // Respond seamlessly from Northstar's real catalog, FAQs, policies, and order records.
+      const fallbackNeeded =
+        !isJson ||
+        response.status === 404 ||
+        response.status === 405 ||
+        response.status === 503 ||
+        response.status >= 500;
+
+      if (fallbackNeeded) {
+        const reply = buildCatalogAssistantReply(trimmed, { orders });
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `model-${Date.now()}`,
+            role: 'model',
+            text: reply,
+          },
+        ]);
+        return;
+      }
+
+      setErrorMessage(
+        data.error ||
+          'Unable to reach the assistant right now. You can click Open Ticket below for help.',
+      );
+    } catch {
+      const reply = buildCatalogAssistantReply(trimmed, { orders });
       setMessages((prev) => [
         ...prev,
         {
           id: `model-${Date.now()}`,
           role: 'model',
-          text: data.reply as string,
+          text: reply,
         },
       ]);
-    } catch {
-      setErrorMessage(
-        'Connection error while contacting the assistant. Please try again or use Human Support.',
-      );
     } finally {
       setIsLoading(false);
     }
