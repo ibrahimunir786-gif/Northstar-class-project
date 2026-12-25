@@ -54,7 +54,6 @@ interface SupportTicketDrawerProps {
   prefill?: SupportDrawerPrefill | null;
   onClearPrefill?: () => void;
   onOpenOrderLookup: () => void;
-  onOpenAiChat: () => void;
 }
 
 function TicketStatusBadge({ status }: { status: TicketStatus }) {
@@ -96,7 +95,6 @@ export function SupportTicketDrawer({
   prefill,
   onClearPrefill,
   onOpenOrderLookup,
-  onOpenAiChat,
 }: SupportTicketDrawerProps) {
   const { user, authReady, isStaff, authError, signInWithGoogle, signOutUser, clearAuthError } =
     useAuth();
@@ -824,28 +822,16 @@ export function SupportTicketDrawer({
                 <p className="text-xs text-slate-500">
                   Prefer quick self-service instead?
                 </p>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenOrderLookup();
-                    }}
-                    className="px-3 py-2 text-xs font-semibold text-[#0F2942] bg-[#F8FAFC] hover:bg-slate-200/70 border border-slate-200 rounded-lg transition-colors cursor-pointer"
-                  >
-                    Order Lookup &amp; FAQs
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenAiChat();
-                    }}
-                    className="px-3 py-2 text-xs font-semibold text-[#0F2942] bg-[#F8FAFC] hover:bg-slate-200/70 border border-slate-200 rounded-lg transition-colors cursor-pointer"
-                  >
-                    Ask Northstar AI
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenOrderLookup();
+                  }}
+                  className="w-full px-3 py-2 text-xs font-semibold text-[#0F2942] bg-[#F8FAFC] hover:bg-slate-200/70 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+                >
+                  Order Lookup &amp; FAQs
+                </button>
               </div>
             </div>
           ) : !emailVerified ? (

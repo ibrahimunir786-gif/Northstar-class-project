@@ -492,39 +492,3 @@ export const FAQ_ITEMS: FAQItem[] = [
       'Yes. Use the contact options below or mention required paperwork inside your cart quote request. Only verified, up-to-date supplier documents are provided with qualifying orders.',
   },
 ];
-
-export const STARTER_CHAT_QUESTIONS = [
-  'Find a product',
-  'Bulk pricing',
-  'Sell my equipment',
-  'Track my order',
-];
-
-/**
- * Generates a grounded plain-text context block for the server-side Gemini AI assistant.
- * Contains no secrets and no fabricated certifications or reviews.
- */
-export function buildAssistantKnowledgeContext(): string {
-  const productLines = PRODUCTS.map(
-    (p) =>
-      `- ${p.name} (SKU: ${p.sku}) | Category: ${p.category} | Price: $${p.price} per ${p.unitLabel} | Condition: ${p.condition} | Stock: ${p.stockStatus} (${p.stockCount} available) | ${p.shortDescription} | Bulk: ${p.bulkPricingNote} | Warranty: ${p.warranty}`,
-  ).join('\n');
-
-  const sampleOrderLines = SAMPLE_ORDERS.map(
-    (o) => `- ${o.orderId}: ${o.status} (${o.date}) — ${o.itemsSummary} ($${o.total}) — ${o.estimatedDelivery}`,
-  ).join('\n');
-
-  return [
-    `Store: ${SITE_CONFIG.legalName} (${SITE_CONFIG.tagline})`,
-    `Website Sections: Shop (#shop), Sell to Us (#sell), Support (#support), About (#about)`,
-    `Contact Placeholders (editable in central config): Email: ${SITE_CONFIG.contact.email}, Quotes: ${SITE_CONFIG.contact.salesEmail}, Phone: ${SITE_CONFIG.contact.phone}, WhatsApp: ${SITE_CONFIG.contact.whatsappDisplay}, Hours: ${SITE_CONFIG.contact.hours}, Response time: ${SITE_CONFIG.contact.responseTime}`,
-    `Shipping: ${SITE_CONFIG.policies.shippingSummary} Free standard shipping over $${SITE_CONFIG.freeShippingThreshold} (otherwise $${SITE_CONFIG.standardShippingFee}).`,
-    `Returns: ${SITE_CONFIG.policies.returnsSummary}`,
-    `Warranty: ${SITE_CONFIG.policies.warrantySummary}`,
-    `Bulk Orders: ${SITE_CONFIG.policies.bulkOrdersSummary}`,
-    `Selling / Trade-In to Northstar: ${SITE_CONFIG.policies.sellingProcessSummary}`,
-    `Certifications policy: Do NOT invent or claim specific ISO, FDA, CE, or compliance certificate numbers. If asked, explain that verified documentation is confirmed per item on request and configured in Northstar's records.`,
-    `Catalog Products:\n${productLines}`,
-    `Sample Order IDs for testing the Support Order Lookup:\n${sampleOrderLines}`,
-  ].join('\n\n');
-}

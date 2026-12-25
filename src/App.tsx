@@ -21,7 +21,6 @@ import { CartDrawer } from './components/CartDrawer';
 import { SellToUsSection } from './components/SellToUsSection';
 import { SupportSection } from './components/SupportSection';
 import { AboutSection } from './components/AboutSection';
-import { ChatWidget } from './components/ChatWidget';
 import { Footer } from './components/Footer';
 import {
   SupportTicketDrawer,
@@ -67,7 +66,6 @@ export default function App() {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isChatOpen, setIsChatOpen] = useState(false);
   const [isSupportDrawerOpen, setIsSupportDrawerOpen] = useState(false);
   const [supportDrawerPrefill, setSupportDrawerPrefill] =
     useState<SupportDrawerPrefill | null>(null);
@@ -220,7 +218,6 @@ export default function App() {
           orders={orders}
           prefilledOrderId={prefilledOrderId}
           onClearPrefill={() => setPrefilledOrderId('')}
-          onOpenChat={() => setIsChatOpen(true)}
           onOpenSupportTicket={(prefill) => openSupportDrawer(prefill)}
         />
 
@@ -255,15 +252,6 @@ export default function App() {
         prefill={supportDrawerPrefill}
         onClearPrefill={() => setSupportDrawerPrefill(null)}
         onOpenOrderLookup={() => scrollToSection('support')}
-        onOpenAiChat={() => setIsChatOpen(true)}
-      />
-
-      <ChatWidget
-        isOpen={isChatOpen}
-        onToggle={setIsChatOpen}
-        onJumpToSupport={() => scrollToSection('support')}
-        onOpenSupportTicket={() => openSupportDrawer()}
-        orders={orders}
       />
     </div>
   );

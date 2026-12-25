@@ -21,7 +21,6 @@ interface SupportSectionProps {
   orders: SampleOrder[];
   prefilledOrderId: string;
   onClearPrefill: () => void;
-  onOpenChat: () => void;
   onOpenSupportTicket: (prefill?: { topic?: TicketTopic; orderId?: string }) => void;
 }
 
@@ -29,7 +28,6 @@ export function SupportSection({
   orders,
   prefilledOrderId,
   onClearPrefill,
-  onOpenChat,
   onOpenSupportTicket,
 }: SupportSectionProps) {
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
@@ -79,24 +77,14 @@ export function SupportSection({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => onOpenSupportTicket()}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#0D9488] hover:bg-[#0F766E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Headset className="w-4 h-4" aria-hidden="true" />
-              Open Support Ticket
-            </button>
-            <button
-              type="button"
-              onClick={onOpenChat}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#0F2942] bg-white border border-slate-300 hover:border-[#0D9488] hover:text-[#0D9488] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <MessageCircle className="w-4 h-4" aria-hidden="true" />
-              Ask Northstar Assistant
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onOpenSupportTicket()}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#0D9488] hover:bg-[#0F766E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Headset className="w-4 h-4" aria-hidden="true" />
+            Open Support Ticket
+          </button>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
