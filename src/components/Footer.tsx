@@ -7,7 +7,11 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
           <div className="md:col-span-5">
-            <a href="#top" className="inline-flex items-center gap-2.5 text-white mb-3">
+            <a
+              href="#top"
+              aria-label="Back to top"
+              className="inline-flex items-center gap-2.5 text-white mb-3"
+            >
               <NorthstarLogoMark className="w-7 h-7" />
               <span className="font-display text-xl font-bold tracking-tight">
                 {SITE_CONFIG.brandName}
@@ -57,7 +61,14 @@ export function Footer() {
                   {SITE_CONFIG.contact.email}
                 </a>
               </li>
-              <li className="font-mono">{SITE_CONFIG.contact.phone}</li>
+              <li>
+                <a
+                  href={`tel:${SITE_CONFIG.contact.phone}`}
+                  className="font-mono hover:text-teal-300 transition-colors"
+                >
+                  {SITE_CONFIG.contact.phone}
+                </a>
+              </li>
               <li className="text-slate-400 text-xs pt-1">{SITE_CONFIG.contact.hours}</li>
             </ul>
           </div>
@@ -69,7 +80,3 @@ export function Footer() {
           </p>
           <p>Surgical procurement &amp; equipment trade-in</p>
         </div>
-      </div>
-    </footer>
-  );
-}
