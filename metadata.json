@@ -1,6 +1,6 @@
 {
   "name": "Northstar Surgical Supply",
-  "description": "Surgical products buying and selling storefront with equipment trade-in, customer support, order lookup, and AI product assistance.",
+  "description": "Surgical products buying and selling storefront with equipment trade-in, customer support, order lookup.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }
