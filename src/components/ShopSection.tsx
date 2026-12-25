@@ -201,7 +201,7 @@ export function ShopSection({
                   <button
                     type="button"
                     onClick={() => onQuickView(product)}
-                    aria-label={`Quick view ${product.name}`}
+                    aria-label={`Open preview of ${product.name}`}
                     className="w-full text-left cursor-pointer focus-visible:outline-offset-[-2px]"
                   >
                     <ProductImage

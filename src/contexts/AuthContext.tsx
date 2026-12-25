@@ -92,6 +92,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAuthError('Sign-in popup was blocked by your browser. Please allow popups and try again.');
         return;
       }
+      if (errObj?.code === 'auth/unauthorized-domain') {
+        setAuthError(
+          `This domain (${window.location.hostname}) is not authorized for Google Sign-In yet. Add it in Firebase Authentication → Settings → Authorized domains.`,
+        );
+        return;
+      }
+      if (errObj?.code === 'auth/network-request-failed') {
+        setAuthError('Network error while connecting to Google Sign-In. Check your connection and try again.');
+        return;
+      }
       setAuthError('Unable to sign in with Google right now. Please try again.');
     }
   };

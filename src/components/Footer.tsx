@@ -63,7 +63,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href={`tel:${SITE_CONFIG.contact.phone}`}
+                  href={`tel:${SITE_CONFIG.contact.phone.replace(/[^+\d]/g, '')}`}
                   className="font-mono hover:text-teal-300 transition-colors"
                 >
                   {SITE_CONFIG.contact.phone}
@@ -80,3 +80,7 @@ export function Footer() {
           </p>
           <p>Surgical procurement &amp; equipment trade-in</p>
         </div>
+      </div>
+    </footer>
+  );
+}

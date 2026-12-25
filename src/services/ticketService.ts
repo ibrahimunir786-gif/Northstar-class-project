@@ -72,16 +72,15 @@ export function subscribeCustomerTickets(
   const q = query(
     collection(db, path),
     where('customerUid', '==', customerUid),
-    orderBy('updatedAt', 'desc'),
     limit(40),
   );
 
   return onSnapshot(
     q,
     (snapshot) => {
-      const tickets = snapshot.docs.map((d) =>
-        mapTicketDoc(d.id, d.data() as Record<string, unknown>),
-      );
+      const tickets = snapshot.docs
+        .map((d) => mapTicketDoc(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => b.updatedAtMs - a.updatedAtMs);
       onData(tickets);
     },
     (error) => {
