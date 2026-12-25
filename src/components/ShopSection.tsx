@@ -7,6 +7,7 @@ import {
   Search,
   ShoppingBag,
   SlidersHorizontal,
+  X,
 } from 'lucide-react';
 import {
   PRODUCT_CATEGORIES,
@@ -89,7 +90,7 @@ export function ShopSection({
               Shop Surgical Products
             </h2>
           </div>
-          <p className="text-sm text-slate-600 tabular-nums">
+          <p aria-live="polite" className="text-sm text-slate-600 tabular-nums">
             Showing {products.length} {products.length === 1 ? 'item' : 'items'}
             {selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''}
           </p>
@@ -135,8 +136,18 @@ export function ShopSection({
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search by instrument name, category, material, or SKU..."
                 aria-label="Filter catalog products"
-                className="w-full pl-9 pr-3 py-2.5 text-sm bg-[#F8FAFC] border border-slate-200 rounded-lg text-[#0F2942] placeholder:text-slate-400 focus:bg-white focus:border-[#0D9488] transition-colors"
+                className="w-full pl-9 pr-9 py-2.5 text-sm bg-[#F8FAFC] border border-slate-200 rounded-lg text-[#0F2942] placeholder:text-slate-400 focus:bg-white focus:border-[#0D9488] transition-colors"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  aria-label="Clear search query"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#0F2942] rounded-md transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -242,6 +253,7 @@ export function ShopSection({
                         <button
                           type="button"
                           onClick={() => onQuickView(product)}
+                          aria-label={`Quick view ${product.name}`}
                           className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-[#0F2942] bg-[#F8FAFC] hover:bg-slate-200/70 border border-slate-200 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <Eye className="w-4 h-4" aria-hidden="true" />
@@ -250,6 +262,11 @@ export function ShopSection({
                         <button
                           type="button"
                           onClick={() => handleAdd(product)}
+                          aria-label={
+                            product.stockStatus === 'Out of Stock'
+                              ? `Add ${product.name} for quote`
+                              : `Add ${product.name} to cart`
+                          }
                           className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                             justAdded
                               ? 'bg-[#0F2942] text-white'
